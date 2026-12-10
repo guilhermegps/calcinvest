@@ -1,38 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calculator, ChartPie, Percent, Receipt, Scale } from 'lucide-react'
-
-const tools = [
-  {
-    to: '/percentuais',
-    title: 'Percentuais',
-    description: 'Descubra quanto um valor representa de outro, some ou subtraia porcentagens.',
-    icon: Percent,
-  },
-  {
-    to: '/renda-fixa',
-    title: 'Renda Fixa',
-    description: 'Projete o montante com juros, aportes mensais e desconto de IR.',
-    icon: ChartPie,
-  },
-  {
-    to: '/cagr',
-    title: 'CAGR',
-    description: 'Veja a rentabilidade média anual entre o valor inicial e o final.',
-    icon: Calculator,
-  },
-  {
-    to: '/darf-fiis',
-    title: 'DARF FIIs',
-    description: 'Calcule preço médio, dedo-duro e quanto de IR pode dever na venda.',
-    icon: Receipt,
-  },
-  {
-    to: '/restituicao-inss',
-    title: 'Restituição de INSS',
-    description: 'Veja o INSS pago acima do teto quando há mais de um vínculo no mesmo mês.',
-    icon: Scale,
-  },
-]
+import { ArrowRight } from 'lucide-react'
+import { TOOLS } from '@/app/tools'
 
 export function HomePage() {
   return (
@@ -73,7 +41,7 @@ export function HomePage() {
           Ferramentas
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {tools.map((tool) => (
+          {TOOLS.map((tool) => (
             <Link
               key={tool.to}
               to={tool.to}
