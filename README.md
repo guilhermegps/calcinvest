@@ -8,6 +8,7 @@ Calculadora de investimentos online e gratuita para simular finanças pessoais e
 - **Renda Fixa** — juros compostos, aportes mensais e IR regressivo
 - **CAGR** — retorno anualizado composto
 - **DARF FIIs** — preço médio, dedo-duro e estimativa de IR
+- **Restituição de INSS** — contribuição paga acima do teto com mais de um vínculo no mês, com valor informado ou calculado pela tabela do ano
 
 ## Stack
 

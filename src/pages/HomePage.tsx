@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calculator, ChartPie, Percent, Receipt } from 'lucide-react'
+import { ArrowRight, Calculator, ChartPie, Percent, Receipt, Scale } from 'lucide-react'
 
 const tools = [
   {
@@ -26,6 +26,12 @@ const tools = [
     description: 'Calcule preço médio, dedo-duro e quanto de IR pode dever na venda.',
     icon: Receipt,
   },
+  {
+    to: '/restituicao-inss',
+    title: 'Restituição de INSS',
+    description: 'Veja o INSS pago acima do teto quando há mais de um vínculo no mesmo mês.',
+    icon: Scale,
+  },
 ]
 
 export function HomePage() {
@@ -41,8 +47,8 @@ export function HomePage() {
             Simule seus investimentos com clareza
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted dark:text-ink-muted-dark">
-            Compare cenários de renda fixa, porcentagens, retorno anualizado e IR de FIIs — de
-            graça e sem cadastro.
+            Compare cenários de renda fixa, porcentagens, retorno anualizado, IR de FIIs e INSS
+            pago acima do teto — de graça e sem cadastro.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

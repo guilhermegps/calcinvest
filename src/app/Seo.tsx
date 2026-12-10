@@ -8,6 +8,7 @@ const TITLES: Record<string, string> = {
   '/renda-fixa': 'Renda Fixa | CalcInvest',
   '/cagr': 'CAGR | CalcInvest',
   '/darf-fiis': 'DARF FIIs | CalcInvest',
+  '/restituicao-inss': 'Restituição de INSS | CalcInvest',
   '/contato': 'Contato | CalcInvest',
   '/sobre': 'Sobre | CalcInvest',
 }

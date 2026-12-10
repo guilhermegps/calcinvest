@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  commitAliquotaInput,
+  commitMoneyInput,
   formatBrl,
+  maskAliquotaInput,
   maskBrlInput,
+  maskMoneyTyping,
   parseBrl,
   parseDecimalComma,
   roundMoney,
@@ -53,6 +57,67 @@ describe('parseDecimalComma', () => {
     expect(parseDecimalComma('8').toNumber()).toBe(8)
     expect(parseDecimalComma('').toNumber()).toBe(0)
     expect(parseDecimalComma(',').toNumber()).toBe(0)
+  })
+})
+
+describe('maskMoneyTyping', () => {
+  it('types reais and centavos in Brazilian format', () => {
+    expect(maskMoneyTyping('9000')).toEqual({ value: '9.000', error: null })
+    expect(maskMoneyTyping('8.475,55')).toEqual({ value: '8.475,55', error: null })
+    expect(maskMoneyTyping('988,09')).toEqual({ value: '988,09', error: null })
+    expect(maskMoneyTyping('R$ 1.234,56')).toEqual({ value: '1.234,56', error: null })
+    expect(maskMoneyTyping('8475.55')).toEqual({ value: '8.475,55', error: null })
+    expect(maskMoneyTyping('8.475')).toEqual({ value: '8.475', error: null })
+  })
+
+  it('drops extra cents and a second comma', () => {
+    expect(maskMoneyTyping('12,345')).toEqual({
+      value: '12,34',
+      error: 'Use no máximo 2 casas decimais.',
+    })
+    expect(maskMoneyTyping('12,3,4', '12,3')).toEqual({
+      value: '12,3',
+      error: 'Use apenas uma vírgula para os centavos.',
+    })
+    expect(maskMoneyTyping('abc')).toEqual({ value: '', error: null })
+  })
+})
+
+describe('commitMoneyInput', () => {
+  it('completes two decimal places', () => {
+    expect(commitMoneyInput('9.000')).toEqual({ value: '9.000,00', error: null })
+    expect(commitMoneyInput('9.000,5')).toEqual({ value: '9.000,50', error: null })
+    expect(commitMoneyInput('')).toEqual({ value: '', error: null })
+  })
+})
+
+describe('maskAliquotaInput', () => {
+  it('keeps a percentage typed with a comma', () => {
+    expect(maskAliquotaInput('11')).toEqual({ value: '11', error: null })
+    expect(maskAliquotaInput('11,5')).toEqual({ value: '11,5', error: null })
+    expect(maskAliquotaInput('11.5')).toEqual({ value: '11,5', error: null })
+  })
+
+  it('rejects a rate above 100 and a third decimal', () => {
+    expect(maskAliquotaInput('150', '11')).toEqual({
+      value: '11',
+      error: 'A alíquota deve ficar entre 0% e 100%.',
+    })
+    expect(maskAliquotaInput('11,567')).toEqual({
+      value: '11,56',
+      error: 'Use no máximo 2 casas decimais.',
+    })
+    expect(maskAliquotaInput('11,5,6', '11,5')).toEqual({
+      value: '11,5',
+      error: 'Use apenas uma vírgula.',
+    })
+  })
+})
+
+describe('commitAliquotaInput', () => {
+  it('formats a valid rate with two decimals', () => {
+    expect(commitAliquotaInput('11')).toEqual({ value: '11,00', error: null })
+    expect(commitAliquotaInput('11,5')).toEqual({ value: '11,50', error: null })
   })
 })
 

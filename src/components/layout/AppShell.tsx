@@ -10,6 +10,7 @@ const navItems = [
   { to: '/renda-fixa', label: 'Renda Fixa' },
   { to: '/cagr', label: 'CAGR' },
   { to: '/darf-fiis', label: 'DARF FIIs' },
+  { to: '/restituicao-inss', label: 'INSS' },
   { to: '/contato', label: 'Contato' },
   { to: '/sobre', label: 'Sobre' },
 ]
