@@ -66,8 +66,9 @@ describe('maskMoneyTyping', () => {
     expect(maskMoneyTyping('8.475,55')).toEqual({ value: '8.475,55', error: null })
     expect(maskMoneyTyping('988,09')).toEqual({ value: '988,09', error: null })
     expect(maskMoneyTyping('R$ 1.234,56')).toEqual({ value: '1.234,56', error: null })
-    expect(maskMoneyTyping('8475.55')).toEqual({ value: '8.475,55', error: null })
     expect(maskMoneyTyping('8.475')).toEqual({ value: '8.475', error: null })
+    expect(maskMoneyTyping('1.23', '1.234')).toEqual({ value: '123', error: null })
+    expect(maskMoneyTyping('10.00', '10.000')).toEqual({ value: '1.000', error: null })
   })
 
   it('drops extra cents and a second comma', () => {
@@ -92,15 +93,22 @@ describe('commitMoneyInput', () => {
 })
 
 describe('maskAliquotaInput', () => {
-  it('keeps a percentage typed with a comma', () => {
+  it('keeps a percentage typed with a comma and ignores dots', () => {
     expect(maskAliquotaInput('11')).toEqual({ value: '11', error: null })
     expect(maskAliquotaInput('11,5')).toEqual({ value: '11,5', error: null })
-    expect(maskAliquotaInput('11.5')).toEqual({ value: '11,5', error: null })
+    expect(maskAliquotaInput('11.5', '11')).toEqual({
+      value: '11',
+      error: 'A alíquota deve ficar entre 0% e 100%.',
+    })
   })
 
   it('rejects a rate above 100 and a third decimal', () => {
     expect(maskAliquotaInput('150', '11')).toEqual({
       value: '11',
+      error: 'A alíquota deve ficar entre 0% e 100%.',
+    })
+    expect(maskAliquotaInput('1005', '100')).toEqual({
+      value: '100',
       error: 'A alíquota deve ficar entre 0% e 100%.',
     })
     expect(maskAliquotaInput('11,567')).toEqual({

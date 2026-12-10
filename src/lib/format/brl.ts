@@ -104,43 +104,21 @@ function groupThousands(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-function normalizeMoneySeparators(cleaned: string): string {
-  const lastComma = cleaned.lastIndexOf(',')
-  const lastDot = cleaned.lastIndexOf('.')
-  if (lastComma >= 0 && lastDot >= 0) {
-    const decimalIndex = lastComma > lastDot ? lastComma : lastDot
-    const intDigits = cleaned.slice(0, decimalIndex).replace(/[.,]/g, '')
-    const fracDigits = cleaned.slice(decimalIndex + 1).replace(/[.,]/g, '')
-    return `${intDigits},${fracDigits}`
-  }
-  if (lastComma >= 0) {
-    return `${cleaned.slice(0, lastComma).replace(/\./g, '')},${cleaned.slice(lastComma + 1).replace(/\./g, '')}`
-  }
-  if (lastDot >= 0 && cleaned.indexOf('.') === lastDot) {
-    const fracDigits = cleaned.slice(lastDot + 1)
-    if (fracDigits.length >= 1 && fracDigits.length <= 2) {
-      return `${cleaned.slice(0, lastDot)},${fracDigits}`
-    }
-  }
-  return cleaned.replace(/\./g, '')
-}
-
 export function maskMoneyTyping(raw: string, previous = ''): MaskResult {
-  const cleaned = raw.replace(/[^\d,.]/g, '')
+  const cleaned = raw.replace(/[^\d,]/g, '')
   if (!cleaned) return { value: '', error: null }
 
   if ((cleaned.match(/,/g) ?? []).length > 1) {
     return { value: previous, error: 'Use apenas uma vírgula para os centavos.' }
   }
 
-  const normalized = normalizeMoneySeparators(cleaned)
-  const [intRaw = '', fracRaw] = normalized.split(',')
+  const [intRaw = '', fracRaw] = cleaned.split(',')
   const intDigits = intRaw.replace(/^0+(?=\d)/, '')
   if (intDigits.length > MAX_MONEY_DIGITS) {
     return { value: previous, error: 'Informe um valor com até 12 dígitos.' }
   }
 
-  const hasComma = normalized.includes(',')
+  const hasComma = cleaned.includes(',')
   const onlyFrac = fracRaw ?? ''
   const droppedFrac = onlyFrac.length > 2
   const fracDigits = onlyFrac.slice(0, 2)
@@ -159,8 +137,7 @@ export function commitMoneyInput(value: string): MaskResult {
 }
 
 export function maskAliquotaInput(raw: string, previous = ''): MaskResult {
-  const normalized = raw.replace(/\./g, ',')
-  const commaCount = [...normalized].filter((ch) => ch === ',').length
+  const commaCount = [...raw].filter((ch) => ch === ',').length
   if (commaCount > 1) {
     return { value: previous, error: 'Use apenas uma vírgula.' }
   }
@@ -170,10 +147,10 @@ export function maskAliquotaInput(raw: string, previous = ''): MaskResult {
   let seenComma = false
   let droppedFrac = false
 
-  for (const ch of normalized) {
+  for (const ch of raw) {
     if (ch >= '0' && ch <= '9') {
       if (!seenComma) {
-        if (intPart.length < 3) intPart += ch
+        intPart += ch
       } else if (fracPart.length < 2) {
         fracPart += ch
       } else {
