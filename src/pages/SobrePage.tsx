@@ -12,7 +12,8 @@ export function SobrePage() {
       <article className="max-w-3xl space-y-4 rounded-2xl border border-border bg-surface-elevated p-6 text-ink-muted dark:border-border-dark dark:bg-surface-elevated-dark dark:text-ink-muted-dark">
         <p>
           Aqui você encontra calculadoras para finanças pessoais e mercado financeiro: renda fixa,
-          porcentagens, retorno anualizado (CAGR) e estimativa de IR na venda de FIIs.
+          porcentagens, retorno anualizado (CAGR), estimativa de IR na venda de FIIs e restituição
+          de INSS pago acima do teto.
         </p>
         <p>
           Escolha a ferramenta, informe os dados e veja o resultado na hora. Não é preciso criar

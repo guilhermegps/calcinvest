@@ -1,32 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calculator, ChartPie, Percent, Receipt } from 'lucide-react'
-
-const tools = [
-  {
-    to: '/percentuais',
-    title: 'Percentuais',
-    description: 'Descubra quanto um valor representa de outro, some ou subtraia porcentagens.',
-    icon: Percent,
-  },
-  {
-    to: '/renda-fixa',
-    title: 'Renda Fixa',
-    description: 'Projete o montante com juros, aportes mensais e desconto de IR.',
-    icon: ChartPie,
-  },
-  {
-    to: '/cagr',
-    title: 'CAGR',
-    description: 'Veja a rentabilidade média anual entre o valor inicial e o final.',
-    icon: Calculator,
-  },
-  {
-    to: '/darf-fiis',
-    title: 'DARF FIIs',
-    description: 'Calcule preço médio, dedo-duro e quanto de IR pode dever na venda.',
-    icon: Receipt,
-  },
-]
+import { ArrowRight } from 'lucide-react'
+import { TOOLS } from '@/app/tools'
 
 export function HomePage() {
   return (
@@ -41,8 +15,8 @@ export function HomePage() {
             Simule seus investimentos com clareza
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-muted dark:text-ink-muted-dark">
-            Compare cenários de renda fixa, porcentagens, retorno anualizado e IR de FIIs — de
-            graça e sem cadastro.
+            Compare cenários de renda fixa, porcentagens, retorno anualizado, IR de FIIs e INSS
+            pago acima do teto — de graça e sem cadastro.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -67,7 +41,7 @@ export function HomePage() {
           Ferramentas
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {tools.map((tool) => (
+          {TOOLS.map((tool) => (
             <Link
               key={tool.to}
               to={tool.to}

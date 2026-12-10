@@ -1,5 +1,28 @@
 import Decimal from 'decimal.js'
 
+/** Digits and a single comma. Drops letters, dots and any other symbol. */
+export function sanitizeDecimalCommaInput(raw: string): string {
+  let seenComma = false
+  let out = ''
+  for (const ch of raw) {
+    if (ch >= '0' && ch <= '9') {
+      out += ch
+    } else if (ch === ',' && !seenComma) {
+      seenComma = true
+      out += ch
+    }
+  }
+  return out
+}
+
+/** Empty input is zero. Decimal separator is a comma. */
+export function parseDecimalComma(value: string | null | undefined): Decimal {
+  if (value == null) return new Decimal(0)
+  const normalized = value.trim().replace(',', '.')
+  if (!normalized || normalized === '.') return new Decimal(0)
+  return new Decimal(normalized)
+}
+
 export function parseBrl(value: string | number | null | undefined): Decimal {
   if (value === null || value === undefined || value === '') {
     return new Decimal(0)
@@ -67,4 +90,94 @@ export function maskPercentInput(raw: string, decimals = 3): string {
   const divisor = new Decimal(10).pow(decimals)
   const asNumber = new Decimal(digits).div(divisor)
   return formatBrl(asNumber, decimals)
+}
+
+export type MaskResult = {
+  value: string
+  error: string | null
+}
+
+const MAX_MONEY_DIGITS = 12
+
+function groupThousands(digits: string): string {
+  if (!digits) return ''
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+}
+
+export function maskMoneyTyping(raw: string, previous = ''): MaskResult {
+  const cleaned = raw.replace(/[^\d,]/g, '')
+  if (!cleaned) return { value: '', error: null }
+
+  if ((cleaned.match(/,/g) ?? []).length > 1) {
+    return { value: previous, error: 'Use apenas uma vírgula para os centavos.' }
+  }
+
+  const [intRaw = '', fracRaw] = cleaned.split(',')
+  const intDigits = intRaw.replace(/^0+(?=\d)/, '')
+  if (intDigits.length > MAX_MONEY_DIGITS) {
+    return { value: previous, error: 'Informe um valor com até 12 dígitos.' }
+  }
+
+  const hasComma = cleaned.includes(',')
+  const onlyFrac = fracRaw ?? ''
+  const droppedFrac = onlyFrac.length > 2
+  const fracDigits = onlyFrac.slice(0, 2)
+  const value = hasComma ? `${groupThousands(intDigits) || '0'},${fracDigits}` : groupThousands(intDigits)
+  if (droppedFrac) {
+    return { value, error: 'Use no máximo 2 casas decimais.' }
+  }
+  return { value, error: null }
+}
+
+export function commitMoneyInput(value: string): MaskResult {
+  const masked = maskMoneyTyping(value)
+  if (!masked.value) return { value: '', error: null }
+  if (masked.error?.includes('12 dígitos') || masked.error?.includes('vírgula')) return masked
+  return { value: formatBrl(parseBrl(masked.value)), error: null }
+}
+
+export function maskAliquotaInput(raw: string, previous = ''): MaskResult {
+  const commaCount = [...raw].filter((ch) => ch === ',').length
+  if (commaCount > 1) {
+    return { value: previous, error: 'Use apenas uma vírgula.' }
+  }
+
+  let intPart = ''
+  let fracPart = ''
+  let seenComma = false
+  let droppedFrac = false
+
+  for (const ch of raw) {
+    if (ch >= '0' && ch <= '9') {
+      if (!seenComma) {
+        intPart += ch
+      } else if (fracPart.length < 2) {
+        fracPart += ch
+      } else {
+        droppedFrac = true
+      }
+    } else if (ch === ',' && !seenComma) {
+      seenComma = true
+    }
+  }
+
+  if (intPart.length > 1) intPart = intPart.replace(/^0+/, '') || '0'
+  if (!intPart && !seenComma) return { value: '', error: null }
+
+  const value = seenComma ? `${intPart || '0'},${fracPart}` : intPart
+  const numeric = new Decimal(value.replace(',', '.'))
+  if (numeric.gt(100)) {
+    return { value: previous, error: 'A alíquota deve ficar entre 0% e 100%.' }
+  }
+  if (droppedFrac) {
+    return { value, error: 'Use no máximo 2 casas decimais.' }
+  }
+  return { value, error: null }
+}
+
+export function commitAliquotaInput(value: string): MaskResult {
+  const masked = maskAliquotaInput(value)
+  if (!masked.value) return { value: '', error: null }
+  if (masked.error?.includes('entre 0%') || masked.error?.includes('vírgula')) return masked
+  return { value: formatBrl(parseBrl(masked.value), 2), error: null }
 }

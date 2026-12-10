@@ -1,18 +1,9 @@
-import { NavLink, Outlet } from 'react-router-dom'
-import { Menu, X, Wallet } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { ChevronDown, Menu, Wallet, X } from 'lucide-react'
+import { TOOLS } from '@/app/tools'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { Disclaimer } from '@/components/ui/Disclaimer'
-
-const navItems = [
-  { to: '/', label: 'Início', end: true },
-  { to: '/percentuais', label: 'Percentuais' },
-  { to: '/renda-fixa', label: 'Renda Fixa' },
-  { to: '/cagr', label: 'CAGR' },
-  { to: '/darf-fiis', label: 'DARF FIIs' },
-  { to: '/contato', label: 'Contato' },
-  { to: '/sobre', label: 'Sobre' },
-]
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   [
@@ -23,13 +14,43 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
   ].join(' ')
 
 export function AppShell() {
-  const [open, setOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+
+  const isToolActive = TOOLS.some((tool) => pathname === tool.to)
+
+  useEffect(() => {
+    if (!toolsOpen) return
+    function onPointerDown(event: PointerEvent) {
+      if (!dropdownRef.current?.contains(event.target as Node)) {
+        setToolsOpen(false)
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setToolsOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [toolsOpen])
 
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/80 backdrop-blur-md dark:border-border-dark/80 dark:bg-surface-dark/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <NavLink to="/" className="flex items-center gap-2 text-ink dark:text-ink-dark" onClick={() => setOpen(false)}>
+          <NavLink
+            to="/"
+            className="flex items-center gap-2 text-ink dark:text-ink-dark"
+            onClick={() => {
+              setMobileOpen(false)
+              setToolsOpen(false)
+            }}
+          >
             <span className="flex size-9 items-center justify-center rounded-xl bg-brand-500 text-white shadow-sm shadow-brand-500/30">
               <Wallet className="size-5" />
             </span>
@@ -37,11 +58,72 @@ export function AppShell() {
           </NavLink>
 
           <nav className="hidden items-center gap-1 lg:flex">
-            {navItems.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
-                {item.label}
-              </NavLink>
-            ))}
+            <NavLink to="/" end className={linkClass}>
+              Início
+            </NavLink>
+
+            <div ref={dropdownRef} className="relative">
+              <button
+                type="button"
+                aria-expanded={toolsOpen}
+                aria-haspopup="menu"
+                onClick={() => setToolsOpen((v) => !v)}
+                className={[
+                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition',
+                  isToolActive || toolsOpen
+                    ? 'bg-brand-500/15 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300'
+                    : 'text-ink-muted hover:bg-black/5 hover:text-ink dark:text-ink-muted-dark dark:hover:bg-white/5 dark:hover:text-ink-dark',
+                ].join(' ')}
+              >
+                Ferramentas
+                <ChevronDown
+                  className={`size-4 transition-transform ${toolsOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {toolsOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 top-full mt-2 w-[26rem] rounded-2xl border border-border bg-surface-elevated p-2 shadow-xl dark:border-border-dark dark:bg-surface-elevated-dark"
+                >
+                  {TOOLS.map((tool) => (
+                    <NavLink
+                      key={tool.to}
+                      to={tool.to}
+                      role="menuitem"
+                      onClick={() => setToolsOpen(false)}
+                      className={({ isActive }) =>
+                        [
+                          'flex items-start gap-3 rounded-xl px-3 py-2.5 transition',
+                          isActive
+                            ? 'bg-brand-500/15 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300'
+                            : 'text-ink hover:bg-black/5 dark:text-ink-dark dark:hover:bg-white/5',
+                        ].join(' ')
+                      }
+                    >
+                      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-600 dark:bg-brand-400/15 dark:text-brand-300">
+                        <tool.icon className="size-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold leading-snug">
+                          {tool.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-ink-muted dark:text-ink-muted-dark">
+                          {tool.description}
+                        </span>
+                      </span>
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <NavLink to="/contato" className={linkClass}>
+              Contato
+            </NavLink>
+            <NavLink to="/sobre" className={linkClass}>
+              Sobre
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-2">
@@ -49,28 +131,58 @@ export function AppShell() {
             <button
               type="button"
               className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-surface-elevated text-ink lg:hidden dark:border-border-dark dark:bg-surface-elevated-dark dark:text-ink-dark"
-              aria-label={open ? 'Fechar menu' : 'Abrir menu'}
-              onClick={() => setOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
+              onClick={() => setMobileOpen((v) => !v)}
             >
-              {open ? <X className="size-5" /> : <Menu className="size-5" />}
+              {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
             </button>
           </div>
         </div>
 
-        {open && (
+        {mobileOpen && (
           <nav className="border-t border-border px-4 py-3 lg:hidden dark:border-border-dark">
             <div className="mx-auto flex max-w-6xl flex-col gap-1">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={linkClass}
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
+              <NavLink to="/" end className={linkClass} onClick={() => setMobileOpen(false)}>
+                Início
+              </NavLink>
+
+              <p className="mt-2 px-3 text-xs font-semibold uppercase tracking-wider text-ink-muted dark:text-ink-muted-dark">
+                Ferramentas
+              </p>
+              <div className="flex flex-col gap-1">
+                {TOOLS.map((tool) => (
+                  <NavLink
+                    key={tool.to}
+                    to={tool.to}
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      [
+                        'flex items-start gap-3 rounded-xl px-3 py-2 transition',
+                        isActive
+                          ? 'bg-brand-500/15 text-brand-700 dark:bg-brand-400/15 dark:text-brand-300'
+                          : 'text-ink hover:bg-black/5 dark:text-ink-dark dark:hover:bg-white/5',
+                      ].join(' ')
+                    }
+                  >
+                    <tool.icon className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-300" />
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium leading-snug">{tool.title}</span>
+                      <span className="block text-xs leading-relaxed text-ink-muted dark:text-ink-muted-dark">
+                        {tool.description}
+                      </span>
+                    </span>
+                  </NavLink>
+                ))}
+              </div>
+
+              <div className="mt-2 flex flex-col gap-1 border-t border-border/70 pt-2 dark:border-border-dark/70">
+                <NavLink to="/contato" className={linkClass} onClick={() => setMobileOpen(false)}>
+                  Contato
                 </NavLink>
-              ))}
+                <NavLink to="/sobre" className={linkClass} onClick={() => setMobileOpen(false)}>
+                  Sobre
+                </NavLink>
+              </div>
             </div>
           </nav>
         )}
